@@ -128,6 +128,25 @@ services:
     volumes:
       - ./data/netbird-proxy/certs:/certs
 
+  # VMAgent - VictoriaMetrics Collection Agent
+  vmagent:
+    image: victoriametrics/vmagent:${VMAGENT_IMAGE_TAG}
+    container_name: vmagent
+    command:
+      - -promscrape.config=/etc/vmagent/scrape.yml
+      - -remoteWrite.url=${VMAGENT_REMOTE_WRITE_URL}
+      - -remoteWrite.basicAuth.username=${VMAGENT_REMOTE_WRITE_USERNAME}
+      - -remoteWrite.basicAuth.password=${VMAGENT_REMOTE_WRITE_PASSWORD}
+      - -remoteWrite.tmpDataPath=/vmagent-data
+      - -remoteWrite.maxDiskUsagePerURL=1GiB
+      - -httpListenAddr=127.0.0.1:8429
+    logging: *logging
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./config/vmagent/scrape.yml:/etc/vmagent/scrape.yml:ro
+      - vmagent.data:/vmagent-data
+
 networks:
   netbird-frontend:
     name: netbird-frontend
@@ -143,3 +162,5 @@ networks:
 volumes:
   postgres.data:
     name: postgres.data
+  vmagent.data:
+    name: vmagent.data
