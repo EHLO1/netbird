@@ -69,6 +69,7 @@ services:
       - netbird-backend
     ports:
       - "127.0.0.1:8081:80"
+      - "127.0.0.1:9090:9090"
       - "3478:3478/udp"
     restart: unless-stopped
     volumes:

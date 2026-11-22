@@ -1,5 +1,6 @@
 {
 	admin off
+	metrics
 
 	events {
         on cert_obtained exec /usr/local/bin/deploy-proxy-cert.sh {event.data.identifier} {event.data.certificate_path} {event.data.private_key_path}
@@ -45,6 +46,11 @@
 		output file /data/caddy/logs/management-access.json
 		format json
 	}
+}
+
+# Expose Caddy Metrics
+http://127.0.0.1:9093 {
+    metrics /metrics
 }
 
 # Dummy block - Allows Caddy to issue and renew the wildcard cert.
