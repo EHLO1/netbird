@@ -142,6 +142,8 @@ services:
       - -httpListenAddr=127.0.0.1:8429
     logging: *logging
     network_mode: host
+    extra_hosts:
+    - "${VMAUTH_BASE_URL}:${VMAUTH_NETBIRD_IP}"
     restart: unless-stopped
     volumes:
       - ./config/vmagent/scrape.yml:/etc/vmagent/scrape.yml:ro
