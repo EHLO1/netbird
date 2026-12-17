@@ -32,6 +32,7 @@ services:
     volumes:
       - postgres.data:/var/lib/postgresql/data
 
+  # Caddy - Reverse Proxy (Used in Place of Traefik)
   caddy:
     build:
       context: ./config/caddy
@@ -46,10 +47,11 @@ services:
     network_mode: host
     restart: unless-stopped
     volumes:
+      - caddy.data:/data
+      - netbird-proxy:/certs/wildcard
       - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./data/caddy:/data
-      - ./data/netbird-proxy/certs/wildcard:/certs/wildcard
 
+  # Netbird Server - Combined Image (Management, Signal, Relay)
   netbird-server:
     image: netbirdio/netbird-server:${NETBIRD_SERVER_IMAGE_TAG}
     container_name: netbird-server
@@ -73,9 +75,10 @@ services:
       - "3478:3478/udp"
     restart: unless-stopped
     volumes:
+      - netbird-server.data:/var/lib/netbird
       - ./config/netbird/config.yaml:/etc/netbird/config.yaml:ro
-      - ./data/netbird:/var/lib/netbird
 
+  # Netbird Dashboard - Frontend Console
   netbird-dashboard:
     image: netbirdio/dashboard:${NETBIRD_DASHBOARD_IMAGE_TAG}
     container_name: netbird-dashboard
@@ -99,6 +102,7 @@ services:
       - "127.0.0.1:8080:80"
     restart: unless-stopped
 
+  # Netbird Reverse Proxy - Allows Serving Internal Services to External Clients
   netbird-proxy:
     image: netbirdio/reverse-proxy:${NETBIRD_PROXY_IMAGE_TAG}
     container_name: netbird-proxy
@@ -126,7 +130,7 @@ services:
     network_mode: host
     restart: unless-stopped
     volumes:
-      - ./data/netbird-proxy/certs:/certs
+      - netbird-proxy.certs:/certs
 
   # VMAgent - VictoriaMetrics Collection Agent
   vmagent:
@@ -146,8 +150,8 @@ services:
     - "${VMAUTH_BASE_URL}:${VMAUTH_NETBIRD_IP}"
     restart: unless-stopped
     volumes:
-      - ./config/vmagent/scrape.yml:/etc/vmagent/scrape.yml:ro
       - vmagent.data:/vmagent-data
+      - ./config/vmagent/scrape.yml:/etc/vmagent/scrape.yml:ro
 
 networks:
   netbird-frontend:
@@ -163,6 +167,12 @@ networks:
 
 volumes:
   postgres.data:
-    name: postgres.data
+    external: true
+  caddy.data:
+    external: true
+  netbird-server.data:
+    external: true
+  netbird-proxy.certs:
+    external: true
   vmagent.data:
-    name: vmagent.data
+    external: true
