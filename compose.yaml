@@ -48,7 +48,7 @@ services:
     restart: unless-stopped
     volumes:
       - caddy.data:/data
-      - netbird-proxy:/certs/wildcard
+      - netbird-proxy.certs:/certs/wildcard
       - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
 
   # Netbird Server - Combined Image (Management, Signal, Relay)
