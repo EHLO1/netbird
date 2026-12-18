@@ -7,6 +7,10 @@
     }
 
 	servers :443 {
+		timeouts {
+			# See https://github.com/netbirdio/netbird/issues/5184 to explain why this workaround is currently needed.
+			read_body_idle -1s
+		}
 		listener_wrappers {
 			layer4 {
 				# Route all hostnames except NetBird management to the proxy
@@ -54,7 +58,7 @@ http://127.0.0.1:9093 {
 }
 
 # Dummy block - Allows Caddy to issue and renew the wildcard cert.
-*.{$NB_PROXY_DOMAIN} {
+*.jjcasa.net, *.{$NB_PROXY_DOMAIN}, *.coder.jjcasa.net, *.s3.jjcasa.net {
     tls {
         issuer acme {
             email {$SSL_EMAIL}

@@ -5,8 +5,13 @@ IDENTIFIER="${1:?Missing certificate identifier}"
 CERT_PATH="${2:?Missing certificate path}"
 KEY_PATH="${3:?Missing private key path}"
 
-# Target the cert for netbird-proxy
-[ "$IDENTIFIER" = "*.$NB_PROXY_DOMAIN" ] || exit 0
+# Only publish the four proxy wildcards
+case "$IDENTIFIER" in
+    "*.jjcasa.net"|"*.$NB_PROXY_DOMAIN"|"*.coder.jjcasa.net"|"*.s3.jjcasa.net")
+        DOMAIN=${IDENTIFIER#*.}
+        ;;
+    *) exit 0 ;;
+esac
 
 SOURCE="/data/caddy"
 DEST="/certs/wildcard"
@@ -26,7 +31,7 @@ chmod 0644 "$TMP_CERT"
 chmod 0600 "$TMP_KEY"
 chown 1000:1000 "$TMP_CERT" "$TMP_KEY"
 
-mv -f "$TMP_KEY" "$DEST/$NB_PROXY_DOMAIN.key"
-mv -f "$TMP_CERT" "$DEST/$NB_PROXY_DOMAIN.crt"
+mv -f "$TMP_KEY" "$DEST/$DOMAIN.key"
+mv -f "$TMP_CERT" "$DEST/$DOMAIN.crt"
 
 echo "Deployed wildcard certificate for $IDENTIFIER"
